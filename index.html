@@ -179,7 +179,7 @@ ntf:async()=>{toast(!('Notification'in window)?'در آیفون اول اپ را
 exp2:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='rmim-backup.json';a.click();return 0},
 now:async()=>{if(!navigator.onLine){toast('اینترنت وصل نیست');return 0}await refresh();toast(user?'همگام شد':'ابتدا وارد شو');return 0},
 out:async()=>{await sb.auth.signOut();user=null;localStorage.removeItem('li')},
-sbc:()=>{const u=$('#su').value.trim(),k=$('#sk').value.trim();if(u&&!/^https?:\//.test(u)){toast('آدرس Supabase باید با https شروع شود');return 0}localStorage.sbu=u;localStorage.sbk=k;location.reload();return 0},
+sbc:()=>{const u=$('#su').value.trim(),k=$('#sk').value.trim();if(u&&!/^https?:\/\//.test(u)){toast('آدرس Supabase باید با https شروع شود');return 0}localStorage.sbu=u;localStorage.sbk=k;location.reload();return 0},
 in:()=>auth('signInWithPassword'),up:()=>auth('signUp')};
 async function auth(fn){await connect();if(!sb){$('#er').textContent='برای ورود اینترنت لازم است';return 0}const{data,error}=await sb.auth[fn]({email:$('#em').value,password:$('#pw').value});if(error){$('#er').textContent=error.message;return 0}user=data.user||data.session?.user;if(!user||!data.session){user=null;$('#er').textContent='ایمیل تأیید را بزن و دوباره وارد شو';return 0}localStorage.li=1;try{await pull()}catch{}}
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a||a.dataset.a=='imp')return;const r=await A[a.dataset.a](a.dataset.i,a);if(r!==0)render()});
