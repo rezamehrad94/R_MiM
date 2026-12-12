@@ -1,4 +1,4 @@
-const C='rmim-v2',L='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
+const C='rmim-v3',L='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
 F=['./','index.html','manifest.webmanifest','tokens.css','components.css','icons.svg','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Vazirmatn-Regular.woff2','fonts/Vazirmatn-Medium.woff2','fonts/Vazirmatn-SemiBold.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all([...F.map(u=>c.add(u).catch(()=>{})),fetch(L,{mode:'no-cors'}).then(r=>c.put(L,r)).catch(()=>{})])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
