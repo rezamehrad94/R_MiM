@@ -1,4 +1,4 @@
-const C='rmim-v7-data-jalali-fix',L='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
+const C='rmim-v8-html-nav-fix',L='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
 F=['./','index.html','manifest.webmanifest','tokens.css','app.css','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Vazirmatn-Regular.woff2','fonts/Vazirmatn-Medium.woff2','fonts/Vazirmatn-SemiBold.woff2','design/tokens/tokens.css','design/tokens/base.css','design/tokens/components.css','design/tokens/base.js','design/tokens/tokens.js','design/tokens/fusion.js','design/tokens/components.js','design/tokens/navigation.js','design/fonts/Vazirmatn-Regular.woff2','design/fonts/Vazirmatn-Medium.woff2','design/fonts/Vazirmatn-SemiBold.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all([...F.map(u=>c.add(u).catch(()=>{})),fetch(L,{mode:'no-cors'}).then(r=>c.put(L,r)).catch(()=>{})])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
