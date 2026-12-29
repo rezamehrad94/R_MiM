@@ -1,1 +1,30 @@
-PLACEHOLDER_TEMP
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>R’MiM</title>
+<script>
+(async function(){
+  try {
+    const r = await fetch('https://cdn.jsdelivr.net/gh/rezamehrad94/R_MiM@2ac6680fa1d677ea9b46bfe2f48f0db848f09d03/index.html');
+    let html = await r.text();
+    html = html
+      .replaceAll('data-d inputmode="numeric"', 'data-jalali inputmode="numeric"')
+      .replaceAll("if('d'in x.dataset)v=pj(v)", "if('jalali'in x.dataset)v=pj(v)")
+      .replaceAll("'d'in x.dataset?pj(x.value)", "'jalali'in x.dataset?pj(x.value)")
+      .replaceAll("!('d'in x.dataset)", "!('jalali'in x.dataset)");
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    document.body.innerHTML = '<p dir="rtl" style="font-family:sans-serif;padding:2rem">بارگذاری ناموفق. <a href="https://github.com/rezamehrad94/R_MiM">مخزن گیت‌هاب</a></p>';
+    console.error(e);
+  }
+})();
+</script>
+</head>
+<body>
+<p dir="rtl" style="font-family:Tahoma,sans-serif;padding:2rem;text-align:center">در حال بارگذاری R’MiM…</p>
+</body>
+</html>
