@@ -182,13 +182,16 @@ sec('حساب و همگام‌سازی',(user?`<p>حساب شخصی: <b dir="ltr
 function login(){return`<div class="cd" style="margin-block-start:18vh;text-align:center"><h1 style="font-size:var(--fs-larg)">R’MiM</h1><p class="mu">ورود به حساب شخصی برای همگام‌سازی امن اطلاعات</p><label style="text-align:start">ایمیل شخصی<input id="em" type="email" dir="ltr" autocomplete="username"></label><label style="text-align:start">رمز عبور<input id="pw" type="password" dir="ltr" autocomplete="current-password"></label><button class="b" data-a="in" style="width:100%">ورود با Supabase</button><p class="field-error" id="er"></p>${navigator.onLine?'':'<p class="mu">برای ورود به اینترنت وصل شو.</p>'}<button class="b g" data-a="loc" style="width:100%">ادامه بدون ورود (فقط روی این گوشی)</button><p class="mu">این نسخه امکان ثبت‌نام عمومی ندارد.</p></div>`}
 const TABS={d:['داشبورد',dash,'home'],p:['برنامه',plan,'calendar'],l:['لیست‌ها',lists,'check-circle'],t:['پیگیری',track,'chart'],s:['تنظیمات',sett,'settings']};
 function routeHTML(id){
+const previous={tab,pg,dv};
 const routeTab=id.startsWith('p:')?'p':id==='d:detail'?'d':id;
-tab=routeTab;
-if(id.startsWith('p:')){pg=id.slice(2);dv=''}
-else if(id==='d:detail'){pg=''}
-else{pg='';dv=''}
-const[t,f]=TABS[tab],T=today(),[y,m,d]=J(T);
-return `<header class="top" data-role="hero"><div><h1>${tab=='p'&&pg?PGT[pg]:tab=='d'&&dv?WD[wd(dv)]+' '+fa(J(dv)[2])+' '+MN[J(dv)[1]-1]:t}</h1><div class="mu">امروز ${WD[wd(T)]} ${fa(d)} ${MN[m-1]}</div></div><span class="chip primary" id="sy">${syT()}</span></header>${f()}<button class="fab" ${tab=='d'&&!dv?'':'hidden'} data-a="fab" aria-label="کار جدید"><svg class="ic"><use href="#plus"/></svg></button>`;
+const routePg=id.startsWith('p:')?id.slice(2):'';
+const routeDv=id==='d:detail'?previous.dv:'';
+tab=routeTab;pg=routePg;dv=routeDv;
+const[t,f]=TABS[routeTab],T=today(),[y,m,d]=J(T);
+const content=f();
+const heading=routeTab=='p'&&routePg?PGT[routePg]:routeTab=='d'&&routeDv?WD[wd(routeDv)]+' '+fa(J(routeDv)[2])+' '+MN[J(routeDv)[1]-1]:t;
+tab=previous.tab;pg=previous.pg;dv=previous.dv;
+return `<header class="top" data-role="hero"><div><h1>${heading}</h1><div class="mu">امروز ${WD[wd(T)]} ${fa(d)} ${MN[m-1]}</div></div><span class="chip primary" id="sy">${syT()}</span></header>${content}<button class="fab" ${routeTab=='d'&&!routeDv?'':'hidden'} data-a="fab" aria-label="کار جدید"><svg class="ic"><use href="#plus"/></svg></button>`;
 }
 function render(){
 const a=$('#app');
@@ -207,7 +210,7 @@ pages:[
 {id:'d:detail',label:'جزئیات روز',tab:false,tabId:'d'}
 ],
 tabsList:Object.keys(TABS),initial:tab,render:routeHTML,
-onChange:({to})=>{tab=to.startsWith('p:')?'p':to==='d:detail'?'d':to;if(to==='p'||to==='d'||to==='l'||to==='t'||to==='s'){pg='';dv=''}window.scrollTo(0,0)}
+onChange:({to})=>{tab=to.startsWith('p:')?'p':to==='d:detail'?'d':to;if(to.startsWith('p:')){pg=to.slice(2);dv=''}else if(to==='d:detail'){pg=''}else{pg='';dv=''}window.scrollTo(0,0)}
 });
 }else{
 const nav=window.__rmimNavigation;
