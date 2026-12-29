@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="design/tokens/tokens.css">
 <link rel="stylesheet" href="design/tokens/base.css">
 <link rel="stylesheet" href="design/tokens/components.css">
-<link rel="stylesheet" href="tokens.css">
+
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -175,15 +175,51 @@ return sec('درآمد و هزینه',`<div class="row" style="margin-bottom:8px
 (f.inc||[]).map((x,i)=>`<div class="row" style="margin-block-end:4px;align-items:flex-end"><label style="margin:0"><small class="mu">منبع</small><input data-p="fin.${k}.inc.${i}.n" value="${esc(x.n)}"></label><label style="margin:0"><small class="mu">${money(x.a)} تومان</small><input data-p="fin.${k}.inc.${i}.a" type="number" data-t="n" inputmode="numeric" value="${x.a??''}"></label>${dl(`fin.${k}.inc`,i)}</div>`).join('')+
 `<div class="f"><div style="margin-block:8px">${src.map(n=>`<button class="pill" data-a="src" data-i="${n}">${n}</button>`).join('')}</div><div class="row">${inp('n','منبع درآمد','text','data-r=1')}${inp('a','مبلغ (تومان)','number','data-r=1 inputmode=numeric')}</div>${add(`fin.${k}.inc`,'افزودن درآمد')}</div>`+
 `<label>هزینه‌ی کل این ماه (تومان)<input data-p="fin.${k}.ex" type="number" data-t="n" inputmode="numeric" value="${f.ex||''}" placeholder="آخر ماه وارد کن"></label><div class="stacks" style="margin-block-start:var(--sp-4)">${stat(t.inc,'درآمد کل','t4')}${stat(t.ex,'هزینه‌ی کل','t2')}${stat(t.inc-t.ex,'مانده','t1')}</div><p class="mu" style="text-align:center">هر ماه جدا ثبت می‌شود؛ با دکمه‌های بالا ماه را عوض کن.</p>`)}
-function sett(){const th=['light','dark'].includes(localStorage.th)?localStorage.th:'auto',sty=localStorage.sty||'nocturne';return sec('ظاهر',`<label style="margin-block-start:0">سبک طراحی</label><div class="segment" style="display:flex;margin-block-end:8px">${[['fusion','Fusion'],['nocturne','Nocturne'],['terra','Terra'],['velvet','Velvet']].map(([k,l])=>`<button style="flex:1;padding:9px 4px" dir="ltr" data-a="sty" data-i="${k}" aria-pressed="${sty==k}">${l}</button>`).join('')}</div><p class="mu">Fusion: ترکیب اختصاصی • Nocturne: بنتوی مدرن • Terra: رترو • Velvet: نرم و برجسته</p><label>حالت</label><div class="segment" style="display:flex">${[['auto','خودکار'],['light','روشن'],['dark','تیره']].map(([k,l])=>`<button style="flex:1;padding:9px 4px" data-a="th" data-i="${k}" aria-pressed="${th==k}">${l}</button>`).join('')}</div>`)+
+function sett(){const th=['light','dark'].includes(localStorage.th)?localStorage.th:'auto',sty=localStorage.sty||'fusion',sr=!!(window.RMiM&&RMiM.state&&RMiM.state.smartRandom);return sec('ظاهر',`<label style="margin-block-start:0">سبک طراحی</label><div class="segment" style="display:flex;margin-block-end:8px">${[['fusion','Fusion'],['nocturne','Nocturne'],['terra','Terra'],['velvet','Velvet']].map(([k,l])=>`<button style="flex:1;padding:9px 4px" dir="ltr" data-a="sty" data-i="${k}" aria-pressed="${sty==k}">${l}</button>`).join('')}</div><p class="mu">Fusion: ترکیب اختصاصی • Nocturne: بنتوی مدرن • Terra: رترو • Velvet: نرم و برجسته</p><label>حالت</label><div class="segment" style="display:flex">${[['auto','خودکار'],['light','روشن'],['dark','تیره']].map(([k,l])=>`<button style="flex:1;padding:9px 4px" data-a="th" data-i="${k}" aria-pressed="${th==k}">${l}</button>`).join('')}</div>`)+
+sec('Smart Random',`<div class="row" style="align-items:center"><div><b>انتخاب هوشمند تم</b><p class="mu">با جابه‌جایی صفحه، بین Nocturne، Terra و Velvet جابه‌جا می‌شود؛ Fusion همیشه مستقل می‌ماند.</p></div><button class="b ${sr?'':'g'}" data-a="sr" aria-pressed="${sr}">${sr?'فعال':'غیرفعال'}</button></div>`)+
 sec('یادآوری‌ها (برای فردا)',[['s','شیفت'],['u','کلاس دانشگاه'],['g','تمرین باشگاه'],['t','امتحان و تکلیف'],['o','مناسبت']].map(([k,l])=>`<label class="row" style="font-size:var(--fs-body);color:var(--text)"><span>${l}</span>${sw('set.'+k)}</label>`).join('')+`<button class="b g" data-a="ntf">فعال‌سازی اعلان</button><p class="mu">یادآورها بالای داشبورد نشان داده می‌شوند و با باز کردن اپ اعلان می‌آید. اعلان وقتی اپ بسته است نیاز به سرور Push دارد.</p>`)+
 sec('حساب و همگام‌سازی',(user?`<p>حساب شخصی: <b dir="ltr">${esc(user.email||'')}</b></p><p class="mu">اتصال Supabase فعال است و اطلاعات این حساب همگام‌سازی می‌شوند.</p>`:`<p class="mu">برای همگام‌سازی اطلاعات، با حساب شخصی خودت وارد شو.</p>`)+`<div class="row">${user?'<button class="b g" data-a="now">همگام‌سازی حالا</button><button class="b g" data-a="out">خروج از حساب</button>':'<button class="b g" data-a="lgn">ورود به حساب شخصی</button>'}</div><div class="row"><button class="b g" data-a="exp2">فایل پشتیبان</button><label class="b g" style="text-align:center;color:var(--text);font-size:inherit;margin-block-end:0">بازیابی<input type="file" accept=".json" hidden data-a="imp"></label></div><p class="mu">حالت فقط همین گوشی نیز بدون اتصال به حساب در دسترس است. ورود با ایمیل فقط برای حساب شخصی فعال‌شده در Supabase است.</p>`)}
 function login(){return`<div class="cd" style="margin-block-start:18vh;text-align:center"><h1 style="font-size:var(--fs-larg)">R’MiM</h1><p class="mu">ورود به حساب شخصی برای همگام‌سازی امن اطلاعات</p><label style="text-align:start">ایمیل شخصی<input id="em" type="email" dir="ltr" autocomplete="username"></label><label style="text-align:start">رمز عبور<input id="pw" type="password" dir="ltr" autocomplete="current-password"></label><button class="b" data-a="in" style="width:100%">ورود با Supabase</button><p class="field-error" id="er"></p>${navigator.onLine?'':'<p class="mu">برای ورود به اینترنت وصل شو.</p>'}<button class="b g" data-a="loc" style="width:100%">ادامه بدون ورود (فقط روی این گوشی)</button><p class="mu">این نسخه امکان ثبت‌نام عمومی ندارد.</p></div>`}
 const TABS={d:['داشبورد',dash,'home'],p:['برنامه',plan,'calendar'],l:['لیست‌ها',lists,'check-circle'],t:['پیگیری',track,'chart'],s:['تنظیمات',sett,'settings']};
-function render(){const a=$('#app');if(!user&&!localStorage.lo){a.innerHTML=login();return}
-const[t,f]=TABS[tab],T=today(),[y,m,d]=J(T);a.innerHTML=`<header class="top" data-role="hero"><div><h1>${tab=='p'&&pg?PGT[pg]:tab=='d'&&dv?WD[wd(dv)]+' '+fa(J(dv)[2])+' '+MN[J(dv)[1]-1]:t}</h1><div class="mu">امروز ${WD[wd(T)]} ${fa(d)} ${MN[m-1]}</div></header><span class="chip primary" id="sy">${syT()}</span></div>${f()}<nav class="tabbar" data-role="shell">${Object.entries(TABS).map(([k,v])=>`<button class="tab" ${k==tab?'aria-current="page"':''} data-a="tab" data-i="${k}"><span class="tw"><svg class="ic"><use href="#${v[2]}"/></svg></span><span>${v[0]}</span></button>`).join('')}</nav><button class="fab" ${tab=='d'&&!dv?'':'hidden'} data-a="fab" aria-label="کار جدید"><svg class="ic"><use href="#plus"/></svg></button>`}
+function routeHTML(id){
+const previous={tab,pg,dv};
+const routeTab=id.startsWith('p:')?'p':id==='d:detail'?'d':id;
+const routePg=id.startsWith('p:')?id.slice(2):'';
+const routeDv=id==='d:detail'?previous.dv:'';
+tab=routeTab;pg=routePg;dv=routeDv;
+const[t,f]=TABS[routeTab],T=today(),[y,m,d]=J(T);
+const content=f();
+const heading=routeTab=='p'&&routePg?PGT[routePg]:routeTab=='d'&&routeDv?WD[wd(routeDv)]+' '+fa(J(routeDv)[2])+' '+MN[J(routeDv)[1]-1]:t;
+tab=previous.tab;pg=previous.pg;dv=previous.dv;
+return `<header class="top" data-role="hero"><div><h1>${heading}</h1><div class="mu">امروز ${WD[wd(T)]} ${fa(d)} ${MN[m-1]}</div></div><span class="chip primary" id="sy">${syT()}</span></header>${content}<button class="fab" ${routeTab=='d'&&!routeDv?'':'hidden'} data-a="fab" aria-label="کار جدید"><svg class="ic"><use href="#plus"/></svg></button>`;
+}
+function render(){
+const a=$('#app');
+if(!user&&!localStorage.lo){
+if(window.__rmimNavigation){window.__rmimNavigation.destroy();window.__rmimNavigation=null}
+a.innerHTML=login();return;
+}
+if(!window.__rmimNavigation){
+a.innerHTML=`<div id="rmim-nav-host" aria-label="محتوای برنامه"></div><nav class="tabbar" data-role="shell" aria-label="بخش‌های برنامه">${Object.entries(TABS).map(([k,v])=>`<button class="tab" type="button" data-route="${k}" aria-label="${v[0]}"><span class="tw"><svg class="ic"><use href="#${v[2]}"/></svg></span><span>${v[0]}</span></button>`).join('')}</nav>`;
+window.__rmimNavigation=RMiM.navigation.create({
+host:$('#rmim-nav-host'),tabs:$('.tabbar'),
+pages:[
+{id:'d',label:'داشبورد'},{id:'p',label:'برنامه'},{id:'l',label:'لیست‌ها'},{id:'t',label:'پیگیری'},{id:'s',label:'تنظیمات'},
+{id:'p:sh',label:'شیفت',tab:false,tabId:'p'},{id:'p:un',label:'دانشگاه',tab:false,tabId:'p'},
+{id:'p:gy',label:'باشگاه',tab:false,tabId:'p'},{id:'p:oc',label:'مناسبت‌ها',tab:false,tabId:'p'},
+{id:'d:detail',label:'جزئیات روز',tab:false,tabId:'d'}
+],
+tabsList:Object.keys(TABS),initial:tab,render:routeHTML,
+onChange:({to})=>{tab=to.startsWith('p:')?'p':to==='d:detail'?'d':to;if(to.startsWith('p:')){pg=to.slice(2);dv=''}else if(to==='d:detail'){pg=''}else{pg='';dv=''}window.scrollTo(0,0)}
+});
+}else{
+const nav=window.__rmimNavigation;
+const active=$('#rmim-nav-host .rmim-nav-page.is-active');
+if(active)active.innerHTML=routeHTML(nav.current);
+}
+}
 const A={
-tab:i=>{tab=i;pg='';dv='';scrollTo(0,0)},pg:i=>{pg=i||'';scrollTo(0,0)},sel:i=>{dv=i;scrollTo(0,0)},dvb:()=>{dv=''},dnav:i=>{dv=iso(dn(dv)+ +i)},lf:i=>{lf=i},mo:i=>{let[y,m]=cur;m+=+i;if(m>12){m=1;y++}if(m<1){m=12;y--}cur=[y,m]},th:i=>{localStorage.th=i;theme()},sty:i=>{localStorage.sty=i;theme()},
+tab:i=>{window.__rmimNavigation&&window.__rmimNavigation.tab(i)},pg:i=>{if(i){window.__rmimNavigation&&window.__rmimNavigation.navigate('p:'+i)}else if(window.__rmimNavigation&&!window.__rmimNavigation.back()){pg='';render()}},sel:i=>{dv=i;if(window.__rmimNavigation&&window.__rmimNavigation.current!=='d:detail')window.__rmimNavigation.navigate('d:detail');else render()},dvb:()=>{if(window.__rmimNavigation&&!window.__rmimNavigation.back()){dv='';render()}},dnav:i=>{dv=iso(dn(dv)+ +i)},lf:i=>{lf=i},mo:i=>{let[y,m]=cur;m+=+i;if(m>12){m=1;y++}if(m<1){m=12;y--}cur=[y,m]},th:i=>{localStorage.th=i;if(window.RMiM)RMiM.set({theme:i==='auto'?'system':i});theme()},sty:i=>{localStorage.sty=i;if(window.RMiM)RMiM.set({style:i});theme()},sr:()=>{const on=!(window.RMiM&&RMiM.state&&RMiM.state.smartRandom);if(window.__rmimNavigation)window.__rmimNavigation.setSmartRandom(on);else if(window.RMiM)RMiM.set({smartRandom:on});render()},
 fab:()=>{const w=document.createElement('div');w.innerHTML=`<div class="scrim"></div><div class="sheet" role="dialog"><h3>To-Do List</h3><label>کار جدید برای امروز<input id="qt"></label><button class="b" data-q="1" style="width:100%">افزودن</button></div>`;w.onclick=e=>{if(e.target.className=='scrim')w.remove();else if(e.target.dataset.q){const v=$('#qt').value.trim();if(v){S.todo.push({n:v,d:today(),k:false});save();w.remove();render()}}};document.body.appendChild(w);setTimeout(()=>$('#qt')&&$('#qt').focus(),60);return 0},
 
 loc:()=>{localStorage.lo='1';localStorage.removeItem('li');toast('حالت فقط این گوشی فعال شد')},fmo:i=>{let[y,m]=fm;m+=+i;if(m>12){m=1;y++}if(m<1){m=12;y--}fm=[y,m]},src:(i,el)=>{const n=el.closest('.f').querySelector('[name=n]');n.value=i;n.focus();return 0},edit:(i,el)=>{editSheet(el.dataset.k,+i);return 0},eadd:(i,el)=>{const k=el.dataset.k;editSheet(k,null,k=='uni.cls'?{d:wd(i),s:'08:00',e:'10:00',n:'',t:'',r:''}:{y:'exam',d:i,n:''});return 0},
@@ -218,14 +254,14 @@ async function auth(fn){
   }catch(err){const e=$('#er');if(e)e.textContent='خطا در اتصال یا ورود. اینترنت، آدرس و کلید Supabase را بررسی کن.';console.error(err)}
   return 0;
 }
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a||a.dataset.a=='imp')return;const r=await A[a.dataset.a](a.dataset.i,a);if(r!==0)render()});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a||a.dataset.a=='imp'||a.dataset.a=='tab')return;const r=await A[a.dataset.a](a.dataset.i,a);if(r!==0)render()});
 document.addEventListener('change',e=>{const x=e.target;if(x.dataset.a=='imp'){const f=x.files[0];if(f)f.text().then(t=>{try{S=norm({...def(),...JSON.parse(t)});save();render()}catch{toast('فایل معتبر نیست')}});return}
 if(!x.dataset.p)return;const v=x.type=='checkbox'?x.checked:'d'in x.dataset?pj(x.value):(x.dataset.t=='n'||x.type=='number'||x.type=='range')?+en(x.value):x.value;if(v===null){toast('تاریخ نامعتبر؛ مثل ۱۴۰۵/۰۹/۲۱');return render()}SP(x.dataset.p,v);save();if(x.matches('input:not([type=checkbox]):not([type=range]),textarea')&&!('d'in x.dataset))setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,select'))render()},250);else render()});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input:not([type=checkbox]):not([type=range]),textarea,select')){document.documentElement.classList.add('typing');setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch{}},350)}});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input:not([type=checkbox]):not([type=range]),textarea,select'))document.documentElement.classList.remove('typing')},120));
 addEventListener('online',()=>{setSy();refresh()});addEventListener('offline',setSy);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-theme();try{if(window.RMiM){RMiM.init('R’MiM',{kind:'general'});RMiM.set({lang:'fa',style:localStorage.sty||'fusion',theme:(localStorage.th||'auto')==='auto'?'system':localStorage.th});}}catch(e){console.warn('Design runtime:',e)}matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+theme();try{if(window.RMiM){RMiM.init('R’MiM',{kind:'general',lang:'fa',style:localStorage.sty||'fusion',theme:(localStorage.th||'auto')==='auto'?'system':localStorage.th});RMiM.set({lang:'fa'});localStorage.sty=RMiM.state.style;localStorage.th=RMiM.state.theme==='system'?'auto':RMiM.state.theme;}}catch(e){console.warn('Design runtime:',e)}matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 refresh().then(()=>{if('Notification'in window&&Notification.permission=='granted'&&localStorage.nt!=today()){gymMap(iso(dn(today())+3));const r=ev(iso(dn(today())+1)).filter(x=>S.set[x.k]);if(r.length){localStorage.nt=today();new Notification('فردا',{body:r.map(x=>x.t).join('\n')})}}});

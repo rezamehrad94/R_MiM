@@ -17,7 +17,9 @@
     const pages = (o.pages || []).map(p => typeof p === 'string' ? { id: p, label: p } : p);
     if (!pages.length) throw new Error('RMiM.navigation: at least one page is required');
     const byId = id => pages.find(p => p.id === id);
+    const tabOf = id => { const p = byId(id); return p && p.tabId ? p.tabId : id; };
     const tabIds = o.tabsList || pages.filter(p => p.tab !== false).map(p => p.id);
+    const directionBetween = (from, to) => { const a = tabIds.indexOf(tabOf(from)), b = tabIds.indexOf(tabOf(to)); const pa = pages.findIndex(p => p.id === from), pb = pages.findIndex(p => p.id === to); const logical = a >= 0 && b >= 0 && a !== b ? (b > a ? 1 : -1) : (pb >= pa ? 1 : -1); return logical * (document.documentElement.dir === 'rtl' ? -1 : 1); };
     const edge = o.edgeWidth || 26, threshold = o.commitRatio || .24, duration = o.duration || 280;
     const easing = 'cubic-bezier(.22,1,.36,1)';
     let current = o.initial || pages[0].id, stack = [], gesture = null, busy = false, active = null;
@@ -38,7 +40,8 @@
     const tabButtons = () => tabs ? Array.from(tabs.querySelectorAll('[data-route]')) : [];
     const positionIndicator = (from, to, progress) => {
       if (!indicator || !tabs) return;
-      const a = tabButtons().find(b => b.dataset.route === from), b = tabButtons().find(b => b.dataset.route === to);
+      const fromTab = tabOf(from), toTab = tabOf(to);
+      const a = tabButtons().find(b => b.dataset.route === fromTab), b = tabButtons().find(b => b.dataset.route === toTab);
       if (!a || !b) return;
       const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect(), tr = tabs.getBoundingClientRect();
       const left = ar.left - tr.left + (br.left - ar.left) * progress;
@@ -46,7 +49,7 @@
       indicator.style.width = width + 'px'; indicator.style.transform = `translate3d(${left}px,0,0)`;
       tabs.style.setProperty('--rmim-tab-progress', progress);
     };
-    const markTabs = id => tabButtons().forEach(b => { const on = b.dataset.route === id; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+    const markTabs = id => { const selected = tabOf(id); tabButtons().forEach(b => { const on = b.dataset.route === selected; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-current', on ? 'page' : 'false'); }); };
     const setProgress = (from, to, progress, direction, kind) => {
       const p = clamp(progress, 0, 1), w = host.clientWidth || 1;
       state.progress = p; state.direction = direction; state.gesture = kind;
@@ -118,23 +121,27 @@
     const navigate = (id, opts) => {
       opts = opts || {}; const idx = pages.findIndex(p => p.id === current), target = pages.findIndex(p => p.id === id);
       if (target < 0 || id === current) return false;
-      const direction = opts.direction || (target >= 0 && target > idx ? 1 : -1);
+      const direction = opts.direction || directionBetween(current, id);
       if (opts.push !== false) stack.push(current);
       return finish(id, direction, opts.kind || 'push', false);
     };
     const tab = id => {
-      const a = tabIds.indexOf(current), b = tabIds.indexOf(id);
-      if (b < 0 || a === b) return false;
-      if (busy) return false;
+      const a = tabIds.indexOf(tabOf(current)), b = tabIds.indexOf(tabOf(id));
+      if (b < 0 || busy) return false;
+      if (a === b) {
+        if (current === id || !byId(id)) return false;
+        stack = [];
+        return finish(id, directionBetween(current, id), 'tab', false);
+      }
       const direction = (a < 0 ? 1 : (b > a ? 1 : -1)) * (document.documentElement.dir === 'rtl' ? -1 : 1);
-      if (a < 0) stack = [];
+      stack = [];
       begin(id, direction, 'tab');
       return finish(id, direction, 'tab', false);
     };
     const back = () => {
       if (!stack.length || busy) return false;
       if (historyEnabled && g.history.state && g.history.state.__rmimRoute === current) { g.history.back(); return true; }
-      const previous = stack.pop(); return finish(previous, -1, 'back', false);
+      const previous = stack.pop(); return finish(previous, directionBetween(current, previous), 'back', false);
     };
     const pointerDown = e => {
       if (busy || gesture || e.button > 0 || e.target.closest(excluded)) return;
@@ -148,9 +155,9 @@
         if (Math.abs(dy) > Math.abs(dx) * 1.15) { gesture = null; return; }
         if (Math.abs(dx) < Math.abs(dy) * 1.35) return;
         G.mode = 'horizontal';
-        if (G.edge && dx > 0) { if (stack.length) { G.kind = 'back'; G.to = stack[stack.length - 1]; G.direction = -1; } else G.kind = 'blocked'; }
+        if (G.edge && dx > 0) { if (stack.length) { G.kind = 'back'; G.to = stack[stack.length - 1]; G.direction = directionBetween(current, G.to); } else G.kind = 'blocked'; }
         else {
-          const i = tabIds.indexOf(current), next = i + ((dx < 0 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1));
+          const i = tabIds.indexOf(tabOf(current)), next = i + ((dx < 0 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1));
           if (i < 0 || next < 0 || next >= tabIds.length) { G.kind = 'blocked'; return; }
           G.kind = 'tab'; G.to = tabIds[next]; G.direction = dx < 0 ? 1 : -1;
         }
@@ -177,7 +184,7 @@
     };
     if (historyEnabled) {
       if (!g.history.state || g.history.state.__rmimRoute !== current) g.history.replaceState(Object.assign({}, g.history.state || {}, { __rmimRoute: current }), '', g.location.href);
-      g.addEventListener('popstate', e => { const target = e.state && e.state.__rmimRoute; if (!target || target === current || !byId(target) || busy) return; const at = stack.lastIndexOf(target); if (at >= 0) stack.splice(at); else if (byId(current)) stack.push(current); const a = tabIds.indexOf(current), b = tabIds.indexOf(target), dir = b >= 0 && a >= 0 ? (b > a ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1) : -1; finish(target, dir, 'browser-back', false); });
+      g.addEventListener('popstate', e => { const target = e.state && e.state.__rmimRoute; if (!target || target === current || !byId(target) || busy) return; const at = stack.lastIndexOf(target); if (at >= 0) stack.splice(at); else if (byId(current)) stack.push(current); const dir = directionBetween(current, target); finish(target, dir, 'browser-back', false); });
     }
     host.addEventListener('pointerdown', pointerDown);
     host.addEventListener('pointermove', pointerMove, { passive: false });
@@ -210,7 +217,7 @@
     return {
       get current() { return current; }, get stack() { return stack.slice(); }, get state() { return Object.assign({}, state, { stack: stack.slice() }); },
       navigate, tab, back,
-      reset(id) { const target = id || (tabIds[0] || pages[0].id); stack = []; if (target === current) return true; const a = tabIds.indexOf(current), b = tabIds.indexOf(target); return finish(target, (b >= a ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1), 'reset', false); },
+      reset(id) { const target = id || (tabIds[0] || pages[0].id); stack = []; if (target === current) return true; const a = tabIds.indexOf(current), b = tabIds.indexOf(target); return finish(target, directionBetween(current, target), 'reset', false); },
       setSmartRandom(enabled) { state.smartRandom = !!enabled; if (state.smartRandom) lastRandom = R.state && personalities.includes(R.state.style) ? R.state.style : null; R.set({ smartRandom: state.smartRandom }); return state.smartRandom; },
       destroy() { host.removeEventListener('pointerdown', pointerDown); host.removeEventListener('pointermove', pointerMove); host.removeEventListener('pointerup', pointerUp); host.removeEventListener('pointercancel', pointerUp); host.classList.remove('rmim-nav-host'); }
     };
