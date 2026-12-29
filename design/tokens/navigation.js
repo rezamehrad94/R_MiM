@@ -129,7 +129,7 @@
       if (b < 0 || a === b) return false;
       if (busy) return false;
       const direction = (a < 0 ? 1 : (b > a ? 1 : -1)) * (document.documentElement.dir === 'rtl' ? -1 : 1);
-      if (a < 0) stack = [];
+      stack = [];
       begin(id, direction, 'tab');
       return finish(id, direction, 'tab', false);
     };
