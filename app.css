@@ -190,3 +190,18 @@ input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;displa
 input[type=time]::-webkit-date-and-time-value{text-align:start}
 .ev>div{min-width:0}
 .srow b{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+
+
+/* R’MiM Design 2.1 — native navigation controller */
+#rmim-nav-host{position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y;min-height:calc(100dvh - 150px);overscroll-behavior:contain}
+.rmim-nav-page{position:relative;width:100%;min-height:calc(100dvh - 150px);backface-visibility:hidden;transform:translateZ(0);will-change:transform,opacity}
+.rmim-nav-page.is-incoming{position:absolute;inset:0 auto auto 0;width:100%;pointer-events:none}
+.rmim-nav-page.is-active{z-index:1}
+.rmim-nav-scrim{position:absolute;inset:0;z-index:3;display:block;background:rgba(0,0,0,.18);opacity:0;pointer-events:none}
+.tabbar{isolation:isolate;overflow:visible}
+.tabbar .tab{position:relative;z-index:1}
+.rmim-tab-indicator{position:absolute;z-index:0;inset-inline-start:0;bottom:0;height:3px;border-radius:999px;background:var(--primary);transform:translate3d(0,0,0);will-change:transform,width;pointer-events:none}
+html[data-style="terra"] .rmim-tab-indicator{height:4px;border-radius:999px}
+html[data-style="velvet"] .rmim-tab-indicator{inset:5px auto 5px 0;height:auto;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--shadow);z-index:0}
+.rmim-nav-host{--rmim-dim:0}
+@media(prefers-reduced-motion:reduce){.rmim-nav-page{will-change:auto}.rmim-tab-indicator{transition:none!important}}
