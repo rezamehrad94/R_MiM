@@ -152,7 +152,7 @@
         G.mode = 'horizontal';
         if (G.edge && dx > 0) { if (stack.length) { G.kind = 'back'; G.to = stack[stack.length - 1]; G.direction = -1; } else G.kind = 'blocked'; }
         else {
-          const i = tabIds.indexOf(current), next = i + ((dx < 0 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1));
+          const i = tabIds.indexOf(tabOf(current)), next = i + ((dx < 0 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1));
           if (i < 0 || next < 0 || next >= tabIds.length) { G.kind = 'blocked'; return; }
           G.kind = 'tab'; G.to = tabIds[next]; G.direction = dx < 0 ? 1 : -1;
         }
