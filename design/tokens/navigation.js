@@ -17,6 +17,7 @@
     const pages = (o.pages || []).map(p => typeof p === 'string' ? { id: p, label: p } : p);
     if (!pages.length) throw new Error('RMiM.navigation: at least one page is required');
     const byId = id => pages.find(p => p.id === id);
+    const tabOf = id => { const p = byId(id); return p && p.tabId ? p.tabId : id; };
     const tabIds = o.tabsList || pages.filter(p => p.tab !== false).map(p => p.id);
     const edge = o.edgeWidth || 26, threshold = o.commitRatio || .24, duration = o.duration || 280;
     const easing = 'cubic-bezier(.22,1,.36,1)';
@@ -38,7 +39,8 @@
     const tabButtons = () => tabs ? Array.from(tabs.querySelectorAll('[data-route]')) : [];
     const positionIndicator = (from, to, progress) => {
       if (!indicator || !tabs) return;
-      const a = tabButtons().find(b => b.dataset.route === from), b = tabButtons().find(b => b.dataset.route === to);
+      const fromTab = tabOf(from), toTab = tabOf(to);
+      const a = tabButtons().find(b => b.dataset.route === fromTab), b = tabButtons().find(b => b.dataset.route === toTab);
       if (!a || !b) return;
       const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect(), tr = tabs.getBoundingClientRect();
       const left = ar.left - tr.left + (br.left - ar.left) * progress;
@@ -46,7 +48,7 @@
       indicator.style.width = width + 'px'; indicator.style.transform = `translate3d(${left}px,0,0)`;
       tabs.style.setProperty('--rmim-tab-progress', progress);
     };
-    const markTabs = id => tabButtons().forEach(b => { const on = b.dataset.route === id; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+    const markTabs = id => { const selected = tabOf(id); tabButtons().forEach(b => { const on = b.dataset.route === selected; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-current', on ? 'page' : 'false'); }); };
     const setProgress = (from, to, progress, direction, kind) => {
       const p = clamp(progress, 0, 1), w = host.clientWidth || 1;
       state.progress = p; state.direction = direction; state.gesture = kind;
@@ -123,7 +125,7 @@
       return finish(id, direction, opts.kind || 'push', false);
     };
     const tab = id => {
-      const a = tabIds.indexOf(current), b = tabIds.indexOf(id);
+      const a = tabIds.indexOf(tabOf(current)), b = tabIds.indexOf(tabOf(id));
       if (b < 0 || a === b) return false;
       if (busy) return false;
       const direction = (a < 0 ? 1 : (b > a ? 1 : -1)) * (document.documentElement.dir === 'rtl' ? -1 : 1);
@@ -177,7 +179,7 @@
     };
     if (historyEnabled) {
       if (!g.history.state || g.history.state.__rmimRoute !== current) g.history.replaceState(Object.assign({}, g.history.state || {}, { __rmimRoute: current }), '', g.location.href);
-      g.addEventListener('popstate', e => { const target = e.state && e.state.__rmimRoute; if (!target || target === current || !byId(target) || busy) return; const at = stack.lastIndexOf(target); if (at >= 0) stack.splice(at); else if (byId(current)) stack.push(current); const a = tabIds.indexOf(current), b = tabIds.indexOf(target), dir = b >= 0 && a >= 0 ? (b > a ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1) : -1; finish(target, dir, 'browser-back', false); });
+      g.addEventListener('popstate', e => { const target = e.state && e.state.__rmimRoute; if (!target || target === current || !byId(target) || busy) return; const at = stack.lastIndexOf(target); if (at >= 0) stack.splice(at); else if (byId(current)) stack.push(current); const a = tabIds.indexOf(tabOf(current)), b = tabIds.indexOf(tabOf(target)), dir = b >= 0 && a >= 0 ? (b > a ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1) : -1; finish(target, dir, 'browser-back', false); });
     }
     host.addEventListener('pointerdown', pointerDown);
     host.addEventListener('pointermove', pointerMove, { passive: false });
@@ -210,7 +212,7 @@
     return {
       get current() { return current; }, get stack() { return stack.slice(); }, get state() { return Object.assign({}, state, { stack: stack.slice() }); },
       navigate, tab, back,
-      reset(id) { const target = id || (tabIds[0] || pages[0].id); stack = []; if (target === current) return true; const a = tabIds.indexOf(current), b = tabIds.indexOf(target); return finish(target, (b >= a ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1), 'reset', false); },
+      reset(id) { const target = id || (tabIds[0] || pages[0].id); stack = []; if (target === current) return true; const a = tabIds.indexOf(current), b = tabIds.indexOf(target); return finish(target, (tabIds.indexOf(tabOf(target)) >= tabIds.indexOf(tabOf(current)) ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1), 'reset', false); },
       setSmartRandom(enabled) { state.smartRandom = !!enabled; if (state.smartRandom) lastRandom = R.state && personalities.includes(R.state.style) ? R.state.style : null; R.set({ smartRandom: state.smartRandom }); return state.smartRandom; },
       destroy() { host.removeEventListener('pointerdown', pointerDown); host.removeEventListener('pointermove', pointerMove); host.removeEventListener('pointerup', pointerUp); host.removeEventListener('pointercancel', pointerUp); host.classList.remove('rmim-nav-host'); }
     };
