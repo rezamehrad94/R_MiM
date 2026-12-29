@@ -126,8 +126,12 @@
     };
     const tab = id => {
       const a = tabIds.indexOf(tabOf(current)), b = tabIds.indexOf(tabOf(id));
-      if (b < 0 || a === b) return false;
-      if (busy) return false;
+      if (b < 0 || busy) return false;
+      if (a === b) {
+        if (current === id || !byId(id)) return false;
+        stack = [];
+        return finish(id, -1, 'tab', false);
+      }
       const direction = (a < 0 ? 1 : (b > a ? 1 : -1)) * (document.documentElement.dir === 'rtl' ? -1 : 1);
       stack = [];
       begin(id, direction, 'tab');
