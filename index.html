@@ -204,7 +204,7 @@ if(window.__rmimNavigation){window.__rmimNavigation.destroy();window.__rmimNavig
 a.innerHTML=SB_URL&&SB_KEY?login():`<div class="cd" style="margin:10vh auto 0;max-width:560px;text-align:center">${configPanel(false)}<button class="b g" data-a="loc" style="width:100%;margin-top:12px">ادامه بدون ورود (فقط روی این گوشی)</button></div>`;return;
 }
 if(!window.__rmimNavigation){
-a.innerHTML=`<div id="rmim-nav-host" aria-label="محتوای برنامه"></div><nav class="tabbar" data-role="shell" aria-label="بخش‌های برنامه">${Object.entries(TABS).map(([k,v])=>`<button class="tab" type="button" data-a="tab" data-i="${k}" aria-label="${v[0]}"><span class="tw"><svg class="ic"><use href="#${v[2]}"/></svg></span><span>${v[0]}</span></button>`).join('')}</nav>`;
+a.innerHTML=`<div id="rmim-nav-host" aria-label="محتوای برنامه"></div><nav class="tabbar" data-role="shell" aria-label="بخش‌های برنامه">${Object.entries(TABS).map(([k,v])=>`<button class="tab" type="button" data-a="tab" data-i="${k}" data-route="${k}" aria-label="${v[0]}"><span class="tw"><svg class="ic"><use href="#${v[2]}"/></svg></span><span>${v[0]}</span></button>`).join('')}</nav>`;
 try{
 if(!window.RMiM?.navigation?.create)throw Error('ماژول ناوبری بارگذاری نشده است');
 window.__rmimNavigation=RMiM.navigation.create({
@@ -268,7 +268,7 @@ async function auth(fn){
   }catch(err){const e=$('#er');if(e)e.textContent='خطا در اتصال یا ورود. اینترنت، آدرس و کلید Supabase را بررسی کن.';console.error(err)}
   return 0;
 }
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a||a.dataset.a=='imp'||a.dataset.a=='tab')return;const r=await A[a.dataset.a](a.dataset.i,a);if(r!==0)render()});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a||a.dataset.a=='imp'||(a.dataset.a=='tab'&&window.__rmimNavigation))return;const r=await A[a.dataset.a](a.dataset.i,a);if(r!==0)render()});
 document.addEventListener('change',e=>{const x=e.target;if(x.dataset.a=='imp'){const f=x.files[0];if(f)f.text().then(t=>{try{S=norm({...def(),...JSON.parse(t)});save();render()}catch{toast('فایل معتبر نیست')}});return}
 if(!x.dataset.p)return;const v=x.type=='checkbox'?x.checked:'d'in x.dataset?pj(x.value):(x.dataset.t=='n'||x.type=='number'||x.type=='range')?+en(x.value):x.value;if(v===null){toast('تاریخ نامعتبر؛ مثل ۱۴۰۵/۰۹/۲۱');return render()}SP(x.dataset.p,v);save();if(x.matches('input:not([type=checkbox]):not([type=range]),textarea')&&!('d'in x.dataset))setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,select'))render()},250);else render()});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input:not([type=checkbox]):not([type=range]),textarea,select')){document.documentElement.classList.add('typing');setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch{}},350)}});
